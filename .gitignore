@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Persisted player accounts (badges + lifetime stats)
+server/data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

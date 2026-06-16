@@ -1,5 +1,5 @@
 {
-  "name": "Dead by AI",
-  "description": "A survival game where an AI judges your creative stories.",
+  "name": "AIDeath",
+  "description": "A multiplayer party game where a local AI roleplays your survival plan and decides if you live or die.",
   "requestFramePermissions": []
 }
