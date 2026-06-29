@@ -7,6 +7,7 @@
   --success-color: #03dac6;
   --error-color: #cf6679;
   --border-color: #333333;
+  --amber: #ffc107;
 }
 
 body {
@@ -464,6 +465,56 @@ h2, h3 {
 .time-select:focus {
   outline: none;
   border-color: var(--accent-color);
+}
+
+.answer-mode-picker {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.answer-mode-btn {
+  padding: 0.4rem 0.8rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--primary-text-color);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.answer-mode-btn:hover {
+  background: rgba(187, 134, 252, 0.1);
+  border-color: var(--accent-color);
+}
+
+.answer-mode-btn.active {
+  background: rgba(187, 134, 252, 0.2);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  font-weight: bold;
+}
+
+.answer-mode-banner {
+  border-color: var(--amber) !important;
+  background: rgba(255, 193, 7, 0.06) !important;
+  text-align: center;
+}
+
+.answer-mode-banner .banner-label {
+  color: var(--amber);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+}
+
+.answer-mode-banner .banner-hint {
+  color: var(--secondary-text-color);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 /* Timer Styles */

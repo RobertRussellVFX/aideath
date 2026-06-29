@@ -4,6 +4,8 @@ import { io, Socket } from 'socket.io-client';
 import config from './src/config';
 
 // Types for better type safety
+type AnswerMode = 'normal' | 'chaos' | 'realist' | 'caveman';
+
 interface Player {
   id: string;
   name: string;
@@ -25,6 +27,7 @@ interface GameState {
   hasSubmittedStory: boolean;
   timeLimit: number;
   timeRemaining: number;
+  answerMode: AnswerMode;
 }
 
 const App = () => {
@@ -43,7 +46,8 @@ const App = () => {
     totalPlayers: 0,
     hasSubmittedStory: false,
     timeLimit: 120,
-    timeRemaining: 0
+    timeRemaining: 0,
+    answerMode: 'normal'
   });
 
   // Form states
@@ -51,6 +55,7 @@ const App = () => {
   const [joinRoomCode, setJoinRoomCode] = useState('');
   const [customPrompt, setCustomPrompt] = useState('');
   const [selectedTimeLimit, setSelectedTimeLimit] = useState(120);
+  const [selectedAnswerMode, setSelectedAnswerMode] = useState<AnswerMode>('normal');
   const [availableRooms, setAvailableRooms] = useState<any[]>([]);
   const [presetPrompts, setPresetPrompts] = useState<string[]>([]);
 
@@ -88,9 +93,10 @@ const App = () => {
 
   const startGame = () => {
     if (!socket) return;
-    socket.emit('startGame', { 
+    socket.emit('startGame', {
       customPrompt: customPrompt.trim() || undefined,
-      timeLimit: selectedTimeLimit 
+      timeLimit: selectedTimeLimit,
+      answerMode: selectedAnswerMode,
     });
   };
 
@@ -166,7 +172,8 @@ const App = () => {
         roundResults: [],
         hasSubmittedStory: false,
         timeLimit: data.timeLimit || 120,
-        timeRemaining: data.timeRemaining || 120
+        timeRemaining: data.timeRemaining || 120,
+        answerMode: data.answerMode || 'normal',
       }));
     });
 
@@ -373,8 +380,8 @@ const App = () => {
 
           <div className="setting-group">
             <label>Time Limit:</label>
-            <select 
-              value={selectedTimeLimit} 
+            <select
+              value={selectedTimeLimit}
               onChange={(e) => setSelectedTimeLimit(Number(e.target.value))}
               className="time-select"
             >
@@ -384,6 +391,22 @@ const App = () => {
               <option value={300}>5 minutes</option>
               <option value={600}>10 minutes</option>
             </select>
+          </div>
+
+          <div className="setting-group">
+            <label>Answer Mode:</label>
+            <div className="answer-mode-picker">
+              {(['normal', 'chaos', 'realist', 'caveman'] as AnswerMode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={`answer-mode-btn${selectedAnswerMode === m ? ' active' : ''}`}
+                  onClick={() => setSelectedAnswerMode(m)}
+                >
+                  {m.charAt(0).toUpperCase() + m.slice(1)}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -398,13 +421,21 @@ const App = () => {
     </div>
   );
 
+  const ANSWER_MODE_BANNERS: Record<AnswerMode, { label: string; hint: string } | null> = {
+    normal:  null,
+    chaos:   { label: '⚡ CHAOS MODE',   hint: 'Only bizarre, creative, unexpected answers survive' },
+    realist: { label: '🔧 REALIST MODE', hint: 'Only practical, real-world answers survive' },
+    caveman: { label: '🪨 CAVEMAN MODE', hint: 'Write only in caveman speak or you die' },
+  };
+
   const renderWriting = () => {
     const currentPlayer = gameState.players.find(p => p.id === gameState.playerId);
+    const banner = ANSWER_MODE_BANNERS[gameState.answerMode];
 
     return (
       <>
         <Scoreboard players={gameState.players} />
-        
+
         {gameState.timeRemaining > 0 && (
           <div className="timer-card card">
             <h3>Time Remaining: <span className={gameState.timeRemaining <= 30 ? 'timer-warning' : 'timer-normal'}>
@@ -412,7 +443,14 @@ const App = () => {
             </span></h3>
           </div>
         )}
-        
+
+        {banner && (
+          <div className="card answer-mode-banner">
+            <div className="banner-label">{banner.label}</div>
+            <div className="banner-hint">{banner.hint}</div>
+          </div>
+        )}
+
         <div className="card prompt-card">
           <h2>THE SCENARIO</h2>
           <p className="prompt-text">{gameState.currentPrompt}</p>
